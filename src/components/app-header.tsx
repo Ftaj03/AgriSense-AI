@@ -1,0 +1,108 @@
+"use client";
+
+import Link from "next/link";
+import Image from "next/image";
+import { usePathname } from "next/navigation";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Button } from "@/components/ui/button";
+import { Home, Leaf, Droplets, BotMessageSquare, Settings, PanelLeft } from "lucide-react";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
+import LanguageToggle from "./language-toggle";
+import { useLanguage } from "@/context/language-context";
+import AgriSenseAIIcon from "./agrisense-ai-icon";
+import { cn } from "@/lib/utils";
+
+const navItems = [
+    { href: "/dashboard", icon: Home, label: "dashboard" },
+    { href: "/diagnose", icon: Leaf, label: "cropDiagnosis" },
+    { href: "/irrigation", icon: Droplets, label: "irrigationScheduler" },
+    { href: "/chat", icon: BotMessageSquare, label: "aiChatAdvisor" },
+    { href: "/settings", icon: Settings, label: "settings" },
+];
+
+export default function AppHeader() {
+  const avatar = PlaceHolderImages.find((p) => p.id === "user-avatar");
+  const { t } = useLanguage();
+  const pathname = usePathname();
+
+  return (
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
+      <Sheet>
+        <SheetTrigger asChild>
+          <Button size="icon" variant="outline" className="sm:hidden">
+            <PanelLeft className="h-5 w-5" />
+            <span className="sr-only">Toggle Menu</span>
+          </Button>
+        </SheetTrigger>
+        <SheetContent side="left" className="sm:max-w-xs">
+          <nav className="grid gap-6 text-lg font-medium">
+            <Link
+              href="/dashboard"
+              className="group flex h-10 w-10 shrink-0 items-center justify-center gap-2 rounded-full bg-primary text-lg font-semibold text-primary-foreground md:text-base"
+            >
+              <AgriSenseAIIcon className="h-5 w-5 transition-all group-hover:scale-110" />
+              <span className="sr-only">{t('appName')}</span>
+            </Link>
+            {navItems.map(item => (
+                <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                    "flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground",
+                    pathname.startsWith(item.href) && "text-foreground"
+                    )}
+                >
+                <item.icon className="h-5 w-5" />
+                {t(item.label as any)}
+                </Link>
+            ))}
+          </nav>
+        </SheetContent>
+      </Sheet>
+      
+      <div className="flex-1" />
+
+      <LanguageToggle />
+
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="outline"
+            size="icon"
+            className="overflow-hidden rounded-full"
+          >
+            {avatar && (
+              <Image
+                src={avatar.imageUrl}
+                width={36}
+                height={36}
+                alt={avatar.description}
+                className="overflow-hidden"
+                data-ai-hint={avatar.imageHint}
+              />
+            )}
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuLabel>{t('profile')}</DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem asChild>
+            <Link href="/settings">{t('settings')}</Link>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem asChild>
+            <Link href="/">{t('logout')}</Link>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </header>
+  );
+}

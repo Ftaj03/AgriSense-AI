@@ -1,3 +1,34 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-farmer",
+      "description": "An illustration of a farmer using a tablet in a lush green field, with an AI bot icon nearby.",
+      "imageUrl": "https://picsum.photos/seed/farmer-ai/500/500",
+      "imageHint": "farmer technology"
+    },
+    {
+      "id": "user-avatar",
+      "description": "Avatar for a user profile",
+      "imageUrl": "https://picsum.photos/seed/avatar/40/40",
+      "imageHint": "person portrait"
+    },
+    {
+      "id": "crop-1",
+      "description": "A healthy wheat crop.",
+      "imageUrl": "https://picsum.photos/seed/crop1/100/100",
+      "imageHint": "wheat field"
+    },
+    {
+      "id": "crop-2",
+      "description": "A cotton plant that needs attention.",
+      "imageUrl": "https://picsum.photos/seed/crop2/100/100",
+      "imageHint": "cotton plant"
+    },
+    {
+      "id": "diseased-leaf",
+      "description": "A leaf with signs of a plant disease.",
+      "imageUrl": "https://picsum.photos/seed/leaf-disease/400/300",
+      "imageHint": "plant disease"
+    }
+  ]
 }
