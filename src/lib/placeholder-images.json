@@ -3,8 +3,8 @@
     {
       "id": "hero-farmer",
       "description": "An illustration of a farmer using a tablet in a lush green field, with an AI bot icon nearby.",
-      "imageUrl": "https://picsum.photos/seed/farmer-ai/500/500",
-      "imageHint": "farmer technology"
+      "imageUrl": "https://picsum.photos/seed/agriculture/500/500",
+      "imageHint": "agriculture field"
     },
     {
       "id": "user-avatar",
