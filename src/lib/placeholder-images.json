@@ -2,9 +2,9 @@
   "placeholderImages": [
     {
       "id": "hero-farmer",
-      "description": "An illustration of a farmer using a tablet in a lush green field, with an AI bot icon nearby.",
-      "imageUrl": "https://picsum.photos/seed/agriculture/500/500",
-      "imageHint": "agriculture field"
+      "description": "Rows of young green crops in a vast field under a blue sky.",
+      "imageUrl": "https://images.unsplash.com/photo-1560493676-04071c5f467b?q=80&w=500&h=500&fit=crop",
+      "imageHint": "crop field"
     },
     {
       "id": "user-avatar",
