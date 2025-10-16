@@ -53,6 +53,39 @@ export default function DiagnosePage() {
       setIsLoading(false);
     }
   };
+
+  const handleDownloadReport = () => {
+    if (!result) return;
+    const reportContent = `
+      AgriSense AI - Crop Diagnosis Report
+      ===================================
+      Date: ${new Date().toLocaleString()}
+      Language: ${language.toUpperCase()}
+
+      Disease: ${result.disease}
+      Confidence: ${(result.confidence * 100).toFixed(0)}%
+
+      Advice:
+      ${result.advice}
+    `;
+    const blob = new Blob([reportContent], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'agrisense-report.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleShare = () => {
+    if (!result) return;
+    const message = encodeURIComponent(
+      `AgriSense AI Diagnosis:\nDisease: ${result.disease}\nConfidence: ${(result.confidence * 100).toFixed(0)}%\nAdvice: ${result.advice}`
+    );
+    window.open(`https://wa.me/?text=${message}`, '_blank');
+  };
   
   return (
     <div className="grid gap-8 md:grid-cols-2">
@@ -129,11 +162,11 @@ export default function DiagnosePage() {
                 </div>
               </div>
               <div className="flex flex-col gap-2 sm:flex-row">
-                <Button variant="outline" className="w-full">
+                <Button variant="outline" className="w-full" onClick={handleDownloadReport}>
                   <Download className="mr-2 h-4 w-4" />
                   {t('downloadReport')}
                 </Button>
-                <Button variant="outline" className="w-full">
+                <Button variant="outline" className="w-full" onClick={handleShare}>
                   <Share2 className="mr-2 h-4 w-4" />
                   {t('shareOnWhatsApp')}
                 </Button>

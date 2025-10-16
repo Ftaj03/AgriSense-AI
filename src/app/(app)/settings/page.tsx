@@ -53,7 +53,7 @@ export default function SettingsPage() {
                 {isOnline ? <Wifi className="h-5 w-5 text-primary" /> : <WifiOff className="h-5 w-5 text-destructive" />}
                 <span className="font-medium">{isOnline ? t('online') : t('offline')}</span>
               </div>
-              <Button variant="outline" size="sm" disabled={!isOnline}>Sync Now</Button>
+              <Button variant="outline" size="sm">Sync Now</Button>
             </div>
             <Separator />
             <div className="space-y-2">
