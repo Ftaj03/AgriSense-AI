@@ -11,10 +11,9 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { UploadCloud, FileCheck, Share2, Download, AlertCircle, Loader2 } from 'lucide-react';
 import { useLanguage } from '@/context/language-context';
 import { diagnoseCropDisease, type DiagnoseCropDiseaseOutput } from '@/ai/flows/crop-disease-diagnosis';
-import { useUser, useFirestore } from '@/firebase';
-import { collection, addDoc } from 'firebase/firestore';
+import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
+import { collection } from 'firebase/firestore';
 import { toast } from '@/hooks/use-toast';
-import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
 export default function DiagnosePage() {
   const { t, language } = useLanguage();
@@ -41,7 +40,7 @@ export default function DiagnosePage() {
     }
   };
 
-  const saveAnalysis = async (diagnosisResult: DiagnoseCropDiseaseOutput, imageUrl: string) => {
+  const saveAnalysis = (diagnosisResult: DiagnoseCropDiseaseOutput, imageUrl: string) => {
     if (!user) return;
     try {
         const analysesCollection = collection(firestore, 'users', user.uid, 'cropAnalyses');
@@ -80,7 +79,7 @@ export default function DiagnosePage() {
         language: language,
       });
       setResult(diagnosisResult);
-      await saveAnalysis(diagnosisResult, preview);
+      saveAnalysis(diagnosisResult, preview);
     } catch (e) {
       setError('An error occurred during analysis. Please try again.');
       console.error(e);
@@ -133,7 +132,9 @@ export default function DiagnosePage() {
           <div className="flex items-center justify-center w-full">
             <Label htmlFor="picture" className="flex flex-col items-center justify-center w-full h-64 border-2 border-dashed rounded-lg cursor-pointer bg-card hover:bg-accent/10">
               {preview ? (
-                <Image src={preview} alt="Crop preview" width={400} height={300} className="object-contain h-full p-2" />
+                <div className="relative w-full h-full">
+                  <Image src={preview} alt="Crop preview" layout="fill" className="object-contain p-2" />
+                </div>
               ) : (
                 <div className="flex flex-col items-center justify-center pt-5 pb-6">
                   <UploadCloud className="w-10 h-10 mb-3 text-muted-foreground" />
