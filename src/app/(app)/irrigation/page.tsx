@@ -6,14 +6,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Droplets, Sun, Thermometer, Wind, Loader2, ServerCrash } from 'lucide-react';
+import { Droplets, Sun, Thermometer, Wind, Loader2 } from 'lucide-react';
 import { useLanguage } from '@/context/language-context';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
-import { getWeather, type GetWeatherOutput } from '@/ai/flows/get-weather';
 
 
 const formSchema = z.object({
@@ -24,15 +23,20 @@ const formSchema = z.object({
 
 type IrrigationFormValues = z.infer<typeof formSchema>;
 
+// Static placeholder weather data
+const placeholderWeather = {
+    temperature: 32,
+    condition: 'Partly Cloudy',
+    humidity: 55,
+    windSpeed: 10,
+    rainfallChance: 15,
+};
+
 export default function IrrigationPage() {
   const { t } = useLanguage();
   const [plan, setPlan] = useState<{ nextWatering: string; amount: number } | null>(null);
   const { user } = useUser();
   const firestore = useFirestore();
-
-  const [weather, setWeather] = useState<GetWeatherOutput | null>(null);
-  const [isWeatherLoading, setIsWeatherLoading] = useState(true);
-  const [weatherError, setWeatherError] = useState<string | null>(null);
 
   const userDocRef = useMemoFirebase(
     () => (user ? doc(firestore, 'users', user.uid) : null),
@@ -40,41 +44,6 @@ export default function IrrigationPage() {
   );
   
   const { data: farmerData, isLoading: isDataLoading } = useDoc<any>(userDocRef);
-
-  useEffect(() => {
-    const fetchWeather = async () => {
-      if (farmerData) {
-        setIsWeatherLoading(true);
-        setWeatherError(null);
-        try {
-          const location = farmerData.location || 'Faisalabad, Pakistan';
-          const weatherResult = await getWeather({ location });
-          setWeather(weatherResult);
-        } catch (error) {
-          console.error("Failed to fetch weather:", error);
-          setWeatherError("Could not load weather data.");
-        } finally {
-          setIsWeatherLoading(false);
-        }
-      } else if (!isDataLoading) {
-         // If there's no farmer data and we're not loading, try fetching for default location
-         setIsWeatherLoading(true);
-         setWeatherError(null);
-         try {
-           const weatherResult = await getWeather({ location: 'Faisalabad, Pakistan' });
-           setWeather(weatherResult);
-         } catch (error) {
-           console.error("Failed to fetch weather:", error);
-           setWeatherError("Could not load weather data.");
-         } finally {
-           setIsWeatherLoading(false);
-         }
-      }
-    };
-
-    fetchWeather();
-  }, [farmerData, isDataLoading]);
-
 
   const form = useForm<IrrigationFormValues>({
     resolver: zodResolver(formSchema),
@@ -173,49 +142,36 @@ export default function IrrigationPage() {
             )}
           </CardHeader>
           <CardContent>
-            {isWeatherLoading && (
-                <div className="flex justify-center items-center h-32">
-                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                </div>
-            )}
-            {weatherError && (
-                 <div className="flex flex-col items-center justify-center h-32 text-destructive">
-                   <ServerCrash className="h-8 w-8 mb-2" />
-                   <p>{weatherError}</p>
-                </div>
-            )}
-            {weather && (
             <div className="grid grid-cols-2 gap-4">
                 <div className="flex items-center gap-2 p-4 rounded-lg bg-muted/50">
                 <Sun className="w-8 h-8 text-yellow-500" />
                 <div>
-                    <p className="font-semibold text-2xl">{weather.temperature}°C</p>
-                    <p className="text-sm text-muted-foreground">{weather.condition}</p>
+                    <p className="font-semibold text-2xl">{placeholderWeather.temperature}°C</p>
+                    <p className="text-sm text-muted-foreground">{placeholderWeather.condition}</p>
                 </div>
                 </div>
                 <div className="flex items-center gap-2 p-4 rounded-lg bg-muted/50">
                 <Droplets className="w-8 h-8 text-blue-500" />
                 <div>
-                    <p className="font-semibold text-2xl">{weather.rainfallChance}%</p>
+                    <p className="font-semibold text-2xl">{placeholderWeather.rainfallChance}%</p>
                     <p className="text-sm text-muted-foreground">{t('rainfall')}</p>
                 </div>
                 </div>
                 <div className="flex items-center gap-2 p-4 rounded-lg bg-muted/50">
                 <Thermometer className="w-8 h-8 text-orange-500" />
                 <div>
-                    <p className="font-semibold text-2xl">{weather.humidity}%</p>
+                    <p className="font-semibold text-2xl">{placeholderWeather.humidity}%</p>
                     <p className="text-sm text-muted-foreground">Humidity</p>
                 </div>
                 </div>
                 <div className="flex items-center gap-2 p-4 rounded-lg bg-muted/50">
                 <Wind className="w-8 h-8 text-gray-500" />
                 <div>
-                    <p className="font-semibold text-2xl">{weather.windSpeed} km/h</p>
+                    <p className="font-semibold text-2xl">{placeholderWeather.windSpeed} km/h</p>
                     <p className="text-sm text-muted-foreground">Wind</p>
                 </div>
                 </div>
             </div>
-            )}
           </CardContent>
         </Card>
       </div>
