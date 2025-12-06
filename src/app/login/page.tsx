@@ -46,10 +46,12 @@ export default function LoginPage() {
       });
       router.push('/dashboard');
     } catch (e: any) {
-      console.error(e);
       let errorMessage = 'An unexpected error occurred. Please try again.';
-      if (e.code === 'auth/user-not-found' || e.code === 'auth/wrong-password' || e.code === 'auth/invalid-credential') {
+      // This is a common error code for invalid credentials.
+      if (e.code === 'auth/invalid-credential' || e.code === 'auth/user-not-found' || e.code === 'auth/wrong-password') {
         errorMessage = 'Invalid email or password. Please try again.';
+      } else {
+        console.error(e);
       }
       setError(errorMessage);
     }
