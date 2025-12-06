@@ -6,11 +6,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Droplets, Sun, Thermometer, Wind } from 'lucide-react';
+import { Droplets, Sun, Thermometer, Wind, Loader2 } from 'lucide-react';
 import { useLanguage } from '@/context/language-context';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
+import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
+
 
 const formSchema = z.object({
   cropType: z.string().min(1, 'Crop type is required'),
@@ -23,6 +26,16 @@ type IrrigationFormValues = z.infer<typeof formSchema>;
 export default function IrrigationPage() {
   const { t } = useLanguage();
   const [plan, setPlan] = useState<{ nextWatering: string; amount: number } | null>(null);
+  const { user } = useUser();
+  const firestore = useFirestore();
+
+  const userDocRef = useMemoFirebase(
+    () => (user ? doc(firestore, 'users', user.uid) : null),
+    [firestore, user]
+  );
+  
+  const { data: farmerData, isLoading: isDataLoading } = useDoc<any>(userDocRef);
+
 
   const form = useForm<IrrigationFormValues>({
     resolver: zodResolver(formSchema),
@@ -114,7 +127,11 @@ export default function IrrigationPage() {
         <Card>
           <CardHeader>
             <CardTitle>{t('weatherWidget')}</CardTitle>
-            <CardDescription>Faisalabad, Pakistan</CardDescription>
+            {isDataLoading ? (
+                 <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+                <CardDescription>{farmerData?.location || 'Faisalabad, Pakistan'}</CardDescription>
+            )}
           </CardHeader>
           <CardContent className="grid grid-cols-2 gap-4">
             <div className="flex items-center gap-2 p-4 rounded-lg bg-muted/50">
