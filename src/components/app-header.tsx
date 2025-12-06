@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   DropdownMenu,
@@ -13,8 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { Home, Leaf, Droplets, BotMessageSquare, Settings, PanelLeft, LogOut } from "lucide-react";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { Home, Leaf, Droplets, BotMessageSquare, Settings, PanelLeft, LogOut, User } from "lucide-react";
 import LanguageToggle from "./language-toggle";
 import { useLanguage } from "@/context/language-context";
 import AgriSenseAIIcon from "./agrisense-ai-icon";
@@ -33,7 +31,6 @@ const navItems = [
 ];
 
 export default function AppHeader() {
-  const avatar = PlaceHolderImages.find((p) => p.id === "user-avatar");
   const { t } = useLanguage();
   const pathname = usePathname();
   const auth = useAuth();
@@ -92,16 +89,7 @@ export default function AppHeader() {
             size="icon"
             className="overflow-hidden rounded-full"
           >
-            {avatar && (
-              <Image
-                src={avatar.imageUrl}
-                width={36}
-                height={36}
-                alt={avatar.description}
-                className="overflow-hidden"
-                data-ai-hint={avatar.imageHint}
-              />
-            )}
+            <User className="h-5 w-5" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
