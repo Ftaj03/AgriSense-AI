@@ -161,7 +161,7 @@ export default function DashboardPage() {
                     {pastAnalyses.map((analysis) => (
                       <TableRow key={analysis.id}>
                         <TableCell className="font-medium">
-                           {cropImage && <img src={cropImage.imageUrl} alt={analysis.disease} className="h-10 w-10 rounded-md object-cover" />}
+                           {cropImage && <img src={analysis.imageUrl === 'placeholder' ? cropImage.imageUrl : analysis.imageUrl} alt={analysis.disease} className="h-10 w-10 rounded-md object-cover" />}
                         </TableCell>
                         <TableCell>{analysis.disease}</TableCell>
                         <TableCell>{format(new Date(analysis.analysisDate), 'PPP')}</TableCell>

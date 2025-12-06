@@ -107,7 +107,7 @@ export default function SignUpPage() {
               <div>
                 <Label htmlFor="password">{t('password')}</Label>
                 <Input id="password" type="password" {...form.register('password')} />
-                {form.formState.errors.password && <p className="text-sm text-destructive mt-1">{form.formate.errors.password.message}</p>}
+                {form.formState.errors.password && <p className="text-sm text-destructive mt-1">{form.formState.errors.password.message}</p>}
               </div>
               <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
