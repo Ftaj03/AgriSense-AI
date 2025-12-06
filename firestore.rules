@@ -1,0 +1,215 @@
+/**
+ * This ruleset enforces a strict user-ownership model for an agricultural AI application.
+ *
+ * Core Philosophy:
+ * All data is private and owned by the user (farmer) who created it. Access control is
+ * based on the user's Firebase Authentication UID, which is used directly in the document path.
+ * This ensures that a user can only ever access their own data tree.
+ *
+ * Data Structure:
+ * The data is organized hierarchically under a top-level `users` collection. Each user's
+ * data, including their profile, crops, analyses, and alerts, is nested under a document
+ * whose ID matches their UID: `/users/{userId}/...`. This path-based ownership is the
+ * cornerstone of the security model.
+ *
+ * Key Security Decisions:
+ * - Strict Ownership: All subcollections (`crops`, `weatherAlerts`, etc.) are only accessible
+ *   by the user specified in the `{userId}` part of the path.
+ * - No User Enumeration: Listing documents from the top-level `/users` collection is explicitly
+ *   disallowed to protect user privacy.
+ * - Relational Integrity: On document creation, rules validate that parent IDs stored
+ *   within a document (e.g., `farmerId`) correctly match the ID from the document path.
+ *   These IDs are enforced as immutable on updates.
+ * - Prototyping Flexibility: While authorization is strict, the rules do not enforce the
+ *   specific shape or data types of the documents, allowing for rapid front-end development.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper Functions
+    
+    /**
+     * Checks if a user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    /**
+     * Checks if the currently authenticated user's UID matches the given userId.
+     * This is the primary function for enforcing data ownership.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    
+    /**
+     * Checks for ownership on an existing document. Used for update and delete
+     * operations to prevent acting on non-existent data.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+    
+    /**
+     * Validates that a new Farmer document's internal `id` field matches the
+     * document's ID (which is the user's UID).
+     */
+    function newFarmerDataIsValid(userId) {
+      return request.resource.data.id == userId;
+    }
+    
+    /**
+     * Enforces immutability of the Farmer's internal `id` field upon update.
+     */
+    function farmerDataIsImmutable() {
+      return request.resource.data.id == resource.data.id;
+    }
+    
+    /**
+     * Validates that a new Crop document's internal `farmerId` field matches the
+     * owner's UID from the path.
+     */
+    function newCropDataIsValid(userId) {
+      return request.resource.data.farmerId == userId;
+    }
+    
+    /**
+     * Enforces immutability of the Crop's `farmerId` field upon update.
+     */
+    function cropDataIsImmutable() {
+      return request.resource.data.farmerId == resource.data.farmerId;
+    }
+
+    /**
+     * Validates a new CropAnalysis doc's internal `cropId` matches the path.
+     */
+    function newAnalysisDataIsValid(cropId) {
+      return request.resource.data.cropId == cropId;
+    }
+
+    /**
+     * Enforces immutability of the CropAnalysis `cropId` field.
+     */
+    function analysisDataIsImmutable() {
+      return request.resource.data.cropId == resource.data.cropId;
+    }
+
+    /**
+     * Validates a new IrrigationPlan doc's internal `cropId` matches the path.
+     */
+    function newPlanDataIsValid(cropId) {
+      return request.resource.data.cropId == cropId;
+    }
+
+    /**
+     * Enforces immutability of the IrrigationPlan `cropId` field.
+     */
+    function planDataIsImmutable() {
+      return request.resource.data.cropId == resource.data.cropId;
+    }
+    
+    /**
+     * Validates a new WeatherAlert's internal `farmerId` matches the path.
+     */
+    function newAlertDataIsValid(userId) {
+      return request.resource.data.farmerId == userId;
+    }
+
+    /**
+     * Enforces immutability of the WeatherAlert's `farmerId` field.
+     */
+    function alertDataIsImmutable() {
+      return request.resource.data.farmerId == resource.data.farmerId;
+    }
+
+    /**
+     * @description Rules for farmer profile documents and their nested data.
+     * @path /users/{userId}
+     * @allow (get) An authenticated user with UID 'farmer123' reading '/users/farmer123'.
+     * @allow (create) A new user 'farmer123' creating their own profile at '/users/farmer123'.
+     * @deny (list) Any user trying to list all documents in the '/users' collection.
+     * @deny (update) User 'farmer456' trying to update '/users/farmer123'.
+     * @principle Restricts access to a user's own data tree and prevents user enumeration.
+     */
+    match /users/{userId} {
+      // User can create, read, update, and delete their own profile document.
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && newFarmerDataIsValid(userId);
+      allow update: if isExistingOwner(userId) && farmerDataIsImmutable();
+      allow delete: if isExistingOwner(userId);
+
+      // Listing the root users collection is forbidden to prevent user enumeration.
+      allow list: if false;
+
+      /**
+       * @description Rules for crop documents owned by a specific farmer.
+       * @path /users/{userId}/crops/{cropId}
+       * @allow (create) User 'farmer123' creating a new crop in their own collection '/users/farmer123/crops/wheat'.
+       * @allow (list) User 'farmer123' listing all crops in '/users/farmer123/crops'.
+       * @deny (get) User 'farmer456' trying to read '/users/farmer123/crops/wheat'.
+       * @deny (create) User 'farmer123' creating a crop with a mismatched `farmerId` field.
+       * @principle Enforces document ownership for all operations and validates relational integrity.
+       */
+      match /crops/{cropId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && newCropDataIsValid(userId);
+        allow update: if isExistingOwner(userId) && cropDataIsImmutable();
+        allow delete: if isExistingOwner(userId);
+
+        /**
+         * @description Rules for crop analysis documents, nested under a specific crop.
+         * @path /users/{userId}/crops/{cropId}/cropAnalyses/{cropAnalysisId}
+         * @allow (create) User 'farmer123' creating an analysis for their own crop.
+         * @allow (list) User 'farmer123' listing all analyses for their crop.
+         * @deny (get) User 'farmer456' trying to read an analysis owned by 'farmer123'.
+         * @deny (create) User 'farmer123' creating an analysis with a mismatched `cropId`.
+         * @principle Inherits ownership from the path and validates the link to the parent crop.
+         */
+        match /cropAnalyses/{cropAnalysisId} {
+          allow get: if isOwner(userId);
+          allow list: if isOwner(userId);
+          allow create: if isOwner(userId) && newAnalysisDataIsValid(cropId);
+          allow update: if isExistingOwner(userId) && analysisDataIsImmutable();
+          allow delete: if isExistingOwner(userId);
+        }
+
+        /**
+         * @description Rules for irrigation plan documents, nested under a specific crop.
+         * @path /users/{userId}/crops/{cropId}/irrigationPlans/{irrigationPlanId}
+         * @allow (create) User 'farmer123' creating an irrigation plan for their own crop.
+         * @allow (list) User 'farmer123' listing all irrigation plans for their crop.
+         * @deny (get) User 'farmer456' trying to read a plan owned by 'farmer123'.
+         * @deny (create) User 'farmer123' creating a plan with a mismatched `cropId`.
+         * @principle Inherits ownership from the path and validates the link to the parent crop.
+         */
+        match /irrigationPlans/{irrigationPlanId} {
+          allow get: if isOwner(userId);
+          allow list: if isOwner(userId);
+          allow create: if isOwner(userId) && newPlanDataIsValid(cropId);
+          allow update: if isExistingOwner(userId) && planDataIsImmutable();
+          allow delete: if isExistingOwner(userId);
+        }
+      }
+
+      /**
+       * @description Rules for weather alerts specific to a farmer.
+       * @path /users/{userId}/weatherAlerts/{weatherAlertId}
+       * @allow (create) User 'farmer123' creating a weather alert in their own collection.
+       * @allow (list) User 'farmer123' listing all alerts in '/users/farmer123/weatherAlerts'.
+       * @deny (get) User 'farmer456' trying to read an alert owned by 'farmer123'.
+       * @deny (create) User 'farmer123' creating an alert with a mismatched `farmerId`.
+       * @principle Enforces document ownership and validates the parent farmer relationship.
+       */
+      match /weatherAlerts/{weatherAlertId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && newAlertDataIsValid(userId);
+        allow update: if isExistingOwner(userId) && alertDataIsImmutable();
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+  }
+}

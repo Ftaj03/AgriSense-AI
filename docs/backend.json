@@ -1,0 +1,317 @@
+{
+  "entities": {
+    "Farmer": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Farmer",
+      "type": "object",
+      "description": "Represents a farmer in the AgriSense AI system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Farmer entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The farmer's full name."
+        },
+        "location": {
+          "type": "string",
+          "description": "The geographical location of the farmer's farm."
+        },
+        "contactNumber": {
+          "type": "string",
+          "description": "The farmer's contact phone number."
+        },
+        "cultivatedCrops": {
+          "type": "array",
+          "description": "An array of crops cultivated by the farmer.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "email": {
+          "type": "string",
+          "description": "The farmer's email address.",
+          "format": "email"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "location",
+        "cultivatedCrops"
+      ]
+    },
+    "Crop": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Crop",
+      "type": "object",
+      "description": "Represents a crop being cultivated.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Crop entity."
+        },
+        "farmerId": {
+          "type": "string",
+          "description": "Reference to Farmer. (Relationship: Farmer 1:N Crop)"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the crop (e.g., Wheat, Rice)."
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of crop."
+        },
+        "plantingDate": {
+          "type": "string",
+          "description": "The date when the crop was planted.",
+          "format": "date-time"
+        },
+        "areaSize": {
+          "type": "number",
+          "description": "The area size of the cultivated crop in acres."
+        }
+      },
+      "required": [
+        "id",
+        "farmerId",
+        "name",
+        "type",
+        "plantingDate",
+        "areaSize"
+      ]
+    },
+    "CropAnalysis": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "CropAnalysis",
+      "type": "object",
+      "description": "Represents an analysis of a specific crop, including disease detection and advice.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the CropAnalysis entity."
+        },
+        "cropId": {
+          "type": "string",
+          "description": "Reference to Crop. (Relationship: Crop 1:N CropAnalysis)"
+        },
+        "analysisDate": {
+          "type": "string",
+          "description": "The date when the crop analysis was performed.",
+          "format": "date-time"
+        },
+        "detectedDisease": {
+          "type": "string",
+          "description": "The detected disease in the crop, if any."
+        },
+        "confidenceLevel": {
+          "type": "number",
+          "description": "The confidence level of the disease detection (percentage)."
+        },
+        "advice": {
+          "type": "string",
+          "description": "Advice and recommendations for the detected disease."
+        },
+        "imageURL": {
+          "type": "string",
+          "description": "URL of the image used for crop analysis.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "cropId",
+        "analysisDate"
+      ]
+    },
+    "IrrigationPlan": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "IrrigationPlan",
+      "type": "object",
+      "description": "Represents a personalized irrigation plan for a specific crop.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the IrrigationPlan entity."
+        },
+        "cropId": {
+          "type": "string",
+          "description": "Reference to Crop. (Relationship: Crop 1:N IrrigationPlan)"
+        },
+        "soilType": {
+          "type": "string",
+          "description": "The type of soil the crop is planted in."
+        },
+        "irrigationSchedule": {
+          "type": "string",
+          "description": "A description of the irrigation schedule."
+        },
+        "nextWateringDate": {
+          "type": "string",
+          "description": "The date and time of the next scheduled watering.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "cropId",
+        "soilType",
+        "irrigationSchedule",
+        "nextWateringDate"
+      ]
+    },
+    "WeatherAlert": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "WeatherAlert",
+      "type": "object",
+      "description": "Represents a weather alert relevant to a farmer's location.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the WeatherAlert entity."
+        },
+        "farmerId": {
+          "type": "string",
+          "description": "Reference to Farmer. (Relationship: Farmer 1:N WeatherAlert)"
+        },
+        "alertType": {
+          "type": "string",
+          "description": "The type of weather alert (e.g., Frost Warning, Heavy Rain)."
+        },
+        "alertDescription": {
+          "type": "string",
+          "description": "A detailed description of the weather alert."
+        },
+        "alertDate": {
+          "type": "string",
+          "description": "The date and time the weather alert was issued.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "farmerId",
+        "alertType",
+        "alertDescription",
+        "alertDate"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "Farmer",
+          "schema": {
+            "$ref": "#/backend/entities/Farmer"
+          },
+          "description": "Stores farmer profiles. The 'userId' parameter corresponds to the Firebase Auth UID, ensuring path-based ownership.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the farmer."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/crops/{cropId}",
+        "definition": {
+          "entityName": "Crop",
+          "schema": {
+            "$ref": "#/backend/entities/Crop"
+          },
+          "description": "Stores crop information for each farmer.  Path-based ownership is enforced through the 'userId' parameter.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the farmer who owns the crop."
+            },
+            {
+              "name": "cropId",
+              "description": "The unique ID of the crop."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/crops/{cropId}/cropAnalyses/{cropAnalysisId}",
+        "definition": {
+          "entityName": "CropAnalysis",
+          "schema": {
+            "$ref": "#/backend/entities/CropAnalysis"
+          },
+          "description": "Stores crop analysis data for each crop, owned by the farmer. Path-based ownership ensures only the farmer can access the analysis.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the farmer who owns the crop analysis."
+            },
+            {
+              "name": "cropId",
+              "description": "The ID of the crop to which this analysis belongs."
+            },
+            {
+              "name": "cropAnalysisId",
+              "description": "The unique ID of the crop analysis."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/crops/{cropId}/irrigationPlans/{irrigationPlanId}",
+        "definition": {
+          "entityName": "IrrigationPlan",
+          "schema": {
+            "$ref": "#/backend/entities/IrrigationPlan"
+          },
+          "description": "Stores irrigation plans for a specific crop, owned by the farmer.  Access is controlled through path-based ownership.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the farmer who owns the irrigation plan."
+            },
+            {
+              "name": "cropId",
+              "description": "The ID of the crop the plan is for."
+            },
+            {
+              "name": "irrigationPlanId",
+              "description": "The unique ID of the irrigation plan."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/weatherAlerts/{weatherAlertId}",
+        "definition": {
+          "entityName": "WeatherAlert",
+          "schema": {
+            "$ref": "#/backend/entities/WeatherAlert"
+          },
+          "description": "Stores weather alerts specific to a farmer. Path-based ownership ensures only the farmer can see their alerts.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the farmer."
+            },
+            {
+              "name": "weatherAlertId",
+              "description": "The unique ID of the weather alert."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure Authorization Independence, DBAC, and support secure list operations (QAPs). It leverages path-based ownership for Farmers and their related data (Crops, CropAnalysis, IrrigationPlans, WeatherAlerts).  Denormalization is used to avoid `get()` calls in security rules. Specifically, each subcollection (`crops`, `cropAnalyses`, `irrigationPlans`, `weatherAlerts`) related to a Farmer will be located under the `/users/{userId}` path, inheriting implicit ownership. No membership maps are needed, as access control is dictated by the user ID in the path. The structure facilitates simple and robust security rules based on `request.auth.uid` without custom claims or hierarchical dependencies. This approach enforces a homogeneous security posture within each subcollection, enhancing clarity and debuggability. The Farmer document's ID will match the user's Firebase Auth UID. No global roles are needed for this application."
+  }
+}
