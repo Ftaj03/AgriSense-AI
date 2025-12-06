@@ -35,7 +35,7 @@ export default function LandingPage() {
                 {t('heroSubtitle')}
               </p>
               <Button asChild size="lg" className="rounded-full shadow-lg hover:shadow-xl transition-shadow">
-                <Link href="/diagnose">{t('getStarted')}</Link>
+                <Link href="/dashboard">{t('getStarted')}</Link>
               </Button>
             </div>
             <div className={`flex justify-center ${language === 'ur' ? 'md:order-1' : ''}`}>

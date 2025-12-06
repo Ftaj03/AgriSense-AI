@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { Leaf, Droplets, BotMessageSquare, Settings, PanelLeft } from "lucide-react";
+import { Home, Leaf, Droplets, BotMessageSquare, Settings, PanelLeft } from "lucide-react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import LanguageToggle from "./language-toggle";
 import { useLanguage } from "@/context/language-context";
@@ -21,6 +21,7 @@ import AgriSenseAIIcon from "./agrisense-ai-icon";
 import { cn } from "@/lib/utils";
 
 const navItems = [
+    { href: "/dashboard", icon: Home, label: "dashboard" },
     { href: "/diagnose", icon: Leaf, label: "cropDiagnosis" },
     { href: "/irrigation", icon: Droplets, label: "irrigationScheduler" },
     { href: "/chat", icon: BotMessageSquare, label: "aiChatAdvisor" },
@@ -44,7 +45,7 @@ export default function AppHeader() {
         <SheetContent side="left" className="sm:max-w-xs">
           <nav className="grid gap-6 text-lg font-medium">
             <Link
-              href="/diagnose"
+              href="/dashboard"
               className="group flex h-10 w-10 shrink-0 items-center justify-center gap-2 rounded-full bg-primary text-lg font-semibold text-primary-foreground md:text-base"
             >
               <AgriSenseAIIcon className="h-5 w-5 transition-all group-hover:scale-110" />
@@ -96,6 +97,8 @@ export default function AppHeader() {
           <DropdownMenuItem asChild>
             <Link href="/settings">{t('settings')}</Link>
           </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem>{t('logout')}</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </header>
