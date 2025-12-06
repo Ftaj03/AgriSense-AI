@@ -1,18 +1,15 @@
 "use client";
 
 import Link from 'next/link';
-import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/context/language-context';
 import LanguageToggle from '@/components/language-toggle';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import AgriSenseAIIcon from '@/components/agrisense-ai-icon';
 import { useUser } from '@/firebase';
 
 export default function LandingPage() {
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
   const { user, isUserLoading } = useUser();
-  const heroImage = PlaceHolderImages.find(p => p.id === 'hero-farmer-3');
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
@@ -35,15 +32,15 @@ export default function LandingPage() {
 
       <main className="flex-grow flex items-center">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid md:grid-cols-2 gap-8 lg:gap-16 items-center">
-            <div className={`text-center md:text-left ${language === 'ur' ? 'md:order-2' : ''}`}>
+          <div className="grid items-center">
+            <div className={`text-center`}>
               <h2 className="text-4xl lg:text-5xl font-bold font-headline text-foreground mb-4 leading-tight">
                 {t('heroTitle')}
               </h2>
-              <p className="text-lg text-muted-foreground mb-8">
+              <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
                 {t('heroSubtitle')}
               </p>
-              <div className="flex gap-4 justify-center md:justify-start">
+              <div className="flex gap-4 justify-center">
                 {isUserLoading ? (
                   <Button size="lg" className="rounded-full" disabled>...</Button>
                 ) : user ? (
@@ -56,19 +53,6 @@ export default function LandingPage() {
                   </Button>
                 )}
               </div>
-            </div>
-            <div className={`flex justify-center ${language === 'ur' ? 'md:order-1' : ''}`}>
-              {heroImage && (
-                <Image
-                  src={heroImage.imageUrl}
-                  alt={heroImage.description}
-                  width={500}
-                  height={500}
-                  className="rounded-lg shadow-2xl object-cover"
-                  data-ai-hint={heroImage.imageHint}
-                  priority
-                />
-              )}
             </div>
           </div>
         </div>
