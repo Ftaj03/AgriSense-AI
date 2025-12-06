@@ -26,8 +26,8 @@ const pastAnalyses = [
 ];
 
 const chartConfig = {
-  health: { label: "Health", color: "hsl(var(--primary))" },
-  amount: { label: "Amount (mm)", color: "hsl(var(--accent))" },
+  health: { label: "Health", color: "var(--color-chart-1)" },
+  amount: { label: "Amount (mm)", color: "var(--color-chart-2)" },
 } satisfies ChartConfig;
 
 export default function DashboardPage() {
