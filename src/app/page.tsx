@@ -7,10 +7,12 @@ import { useLanguage } from '@/context/language-context';
 import LanguageToggle from '@/components/language-toggle';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import AgriSenseAIIcon from '@/components/agrisense-ai-icon';
+import { useUser } from '@/firebase';
 
 export default function LandingPage() {
   const { t, language } = useLanguage();
-  const heroImage = PlaceHolderImages.find(p => p.id === 'hero-farmer-2');
+  const { user, isUserLoading } = useUser();
+  const heroImage = PlaceHolderImages.find(p => p.id === 'hero-farmer-3');
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
@@ -21,7 +23,14 @@ export default function LandingPage() {
             {t('appName')}
             </h1>
         </Link>
-        <LanguageToggle />
+        <div className="flex items-center gap-2">
+            <LanguageToggle />
+            {!isUserLoading && !user && (
+                <Button asChild variant="outline">
+                    <Link href="/login">{t('login')}</Link>
+                </Button>
+            )}
+        </div>
       </header>
 
       <main className="flex-grow flex items-center">
@@ -34,9 +43,19 @@ export default function LandingPage() {
               <p className="text-lg text-muted-foreground mb-8">
                 {t('heroSubtitle')}
               </p>
-              <Button asChild size="lg" className="rounded-full shadow-lg hover:shadow-xl transition-shadow">
-                <Link href="/dashboard">{t('getStarted')}</Link>
-              </Button>
+              <div className="flex gap-4 justify-center md:justify-start">
+                {isUserLoading ? (
+                  <Button size="lg" className="rounded-full" disabled>...</Button>
+                ) : user ? (
+                  <Button asChild size="lg" className="rounded-full shadow-lg hover:shadow-xl transition-shadow">
+                    <Link href="/dashboard">{t('dashboard')}</Link>
+                  </Button>
+                ) : (
+                  <Button asChild size="lg" className="rounded-full shadow-lg hover:shadow-xl transition-shadow">
+                    <Link href="/signup">{t('getStarted')}</Link>
+                  </Button>
+                )}
+              </div>
             </div>
             <div className={`flex justify-center ${language === 'ur' ? 'md:order-1' : ''}`}>
               {heroImage && (

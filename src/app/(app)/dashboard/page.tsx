@@ -5,10 +5,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { ResponsiveContainer, BarChart, XAxis, YAxis, Bar, CartesianGrid, Tooltip, LineChart, Line } from 'recharts';
-import { AlertTriangle, CloudRain, LocateFixed, Syringe } from 'lucide-react';
+import { AlertTriangle, CloudRain, LocateFixed, Syringe, Loader2, ServerCrash } from 'lucide-react';
 import { useLanguage } from '@/context/language-context';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart"
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, orderBy, limit } from 'firebase/firestore';
+import { format } from 'date-fns';
 
 const cropHealthData = [
   { month: 'Jan', health: 85 },
@@ -27,23 +30,6 @@ const irrigationData = [
   { date: 'Jun 29', amount: 20 },
 ];
 
-const pastAnalyses = [
-  {
-    id: 'ANL-001',
-    cropImage: PlaceHolderImages.find((p) => p.id === 'crop-1'),
-    diagnosis: 'Rust',
-    date: '2023-06-15',
-    status: 'Action Taken',
-  },
-  {
-    id: 'ANL-002',
-    cropImage: PlaceHolderImages.find((p) => p.id === 'crop-2'),
-    diagnosis: 'Powdery Mildew',
-    date: '2023-06-20',
-    status: 'Needs Attention',
-  },
-];
-
 const chartConfig = {
   health: {
     label: "Health",
@@ -52,11 +38,25 @@ const chartConfig = {
   irrigation: {
     label: "Irrigation",
     color: "hsl(var(--chart-2))",
+  },
+  disease: {
+      label: "Disease"
   }
 } satisfies ChartConfig
 
+
 export default function DashboardPage() {
   const { t } = useLanguage();
+  const { user } = useUser();
+  const firestore = useFirestore();
+
+  const analysesQuery = useMemoFirebase(
+    () => user ? query(collection(firestore, 'users', user.uid, 'cropAnalyses'), orderBy('analysisDate', 'desc'), limit(10)) : null,
+    [firestore, user]
+  );
+  
+  const { data: pastAnalyses, isLoading: analysesLoading, error: analysesError } = useCollection<any>(analysesQuery);
+  const cropImage = PlaceHolderImages.find((p) => p.id === 'diseased-leaf');
   
   return (
     <div className="space-y-8">
@@ -136,30 +136,51 @@ export default function DashboardPage() {
               <CardDescription>A log of your previous crop disease analyses.</CardDescription>
             </CardHeader>
             <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Crop</TableHead>
-                    <TableHead>Diagnosis</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Status</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {pastAnalyses.map((analysis) => (
-                    <TableRow key={analysis.id}>
-                      <TableCell className="font-medium">
-                        {analysis.cropImage && <img src={analysis.cropImage.imageUrl} alt={analysis.cropImage.description} className="h-10 w-10 rounded-md object-cover" />}
-                      </TableCell>
-                      <TableCell>{analysis.diagnosis}</TableCell>
-                      <TableCell>{analysis.date}</TableCell>
-                      <TableCell>
-                        <Badge variant={analysis.status === 'Action Taken' ? 'default' : 'destructive'}>{analysis.status}</Badge>
-                      </TableCell>
+               {analysesLoading && (
+                <div className="flex justify-center items-center h-48">
+                  <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                </div>
+              )}
+              {analysesError && (
+                <div className="flex flex-col items-center justify-center h-48 text-destructive">
+                   <ServerCrash className="h-8 w-8 mb-2" />
+                   <p>Could not load analyses.</p>
+                </div>
+              )}
+              {!analysesLoading && !analysesError && pastAnalyses && (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Crop</TableHead>
+                      <TableHead>Diagnosis</TableHead>
+                      <TableHead>Date</TableHead>
+                      <TableHead>Confidence</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {pastAnalyses.map((analysis) => (
+                      <TableRow key={analysis.id}>
+                        <TableCell className="font-medium">
+                           {cropImage && <img src={cropImage.imageUrl} alt={analysis.disease} className="h-10 w-10 rounded-md object-cover" />}
+                        </TableCell>
+                        <TableCell>{analysis.disease}</TableCell>
+                        <TableCell>{format(new Date(analysis.analysisDate), 'PPP')}</TableCell>
+                        <TableCell>
+                          <Badge variant={analysis.confidence > 0.8 ? 'default' : 'secondary'}>
+                            {(analysis.confidence * 100).toFixed(0)}%
+                          </Badge>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+              {!analysesLoading && pastAnalyses?.length === 0 && (
+                <div className="text-center text-muted-foreground py-12">
+                  <p>No past analyses found.</p>
+                  <p className="text-sm">Go to the "Crop Diagnosis" page to analyze your first crop.</p>
+                </div>
+              )}
             </CardContent>
           </Card>
         </TabsContent>

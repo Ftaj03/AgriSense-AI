@@ -13,12 +13,16 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { Home, Leaf, Droplets, BotMessageSquare, Settings, PanelLeft } from "lucide-react";
+import { Home, Leaf, Droplets, BotMessageSquare, Settings, PanelLeft, LogOut } from "lucide-react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import LanguageToggle from "./language-toggle";
 import { useLanguage } from "@/context/language-context";
 import AgriSenseAIIcon from "./agrisense-ai-icon";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/firebase";
+import { signOut } from "firebase/auth";
+import { useRouter } from "next/navigation";
+
 
 const navItems = [
     { href: "/dashboard", icon: Home, label: "dashboard" },
@@ -32,6 +36,15 @@ export default function AppHeader() {
   const avatar = PlaceHolderImages.find((p) => p.id === "user-avatar");
   const { t } = useLanguage();
   const pathname = usePathname();
+  const auth = useAuth();
+  const router = useRouter();
+
+  const handleLogout = () => {
+    signOut(auth).then(() => {
+      router.push('/');
+    });
+  };
+
 
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
@@ -98,7 +111,10 @@ export default function AppHeader() {
             <Link href="/settings">{t('settings')}</Link>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem>{t('logout')}</DropdownMenuItem>
+          <DropdownMenuItem onClick={handleLogout}>
+             <LogOut className="mr-2 h-4 w-4" />
+            {t('logout')}
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </header>

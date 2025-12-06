@@ -7,27 +7,33 @@
       "imageHint": "crop field"
     },
     {
+      "id": "hero-farmer-3",
+      "description": "A farmer is spraying crops in a lush green field.",
+      "imageUrl": "https://images.unsplash.com/photo-1627920534202-a8794f6e0b7b?q=80&w=500&h=500&fit=crop",
+      "imageHint": "farmer agriculture"
+    },
+    {
       "id": "user-avatar",
       "description": "Avatar for a user profile",
-      "imageUrl": "https://picsum.photos/seed/avatar/40/40",
+      "imageUrl": "https://images.unsplash.com/photo-1600180758890-6b94519a8ba6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxwZXJzb24lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NjUwMjYxNTV8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "person portrait"
     },
     {
       "id": "crop-1",
       "description": "A healthy wheat crop.",
-      "imageUrl": "https://picsum.photos/seed/crop1/100/100",
+      "imageUrl": "https://images.unsplash.com/photo-1514481043218-e965c5886f06?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHx3aGVhdCUyMGZpZWxkfGVufDB8fHx8MTc2NDk1Mjc1Mnww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "wheat field"
     },
     {
       "id": "crop-2",
       "description": "A cotton plant that needs attention.",
-      "imageUrl": "https://picsum.photos/seed/crop2/100/100",
+      "imageUrl": "https://images.unsplash.com/photo-1502395809857-fd80069897d0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxjb3R0b24lMjBwbGFudHxlbnwwfHx8fDE3NjUwMjY5MTh8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "cotton plant"
     },
     {
       "id": "diseased-leaf",
       "description": "A leaf with signs of a plant disease.",
-      "imageUrl": "https://picsum.photos/seed/leaf-disease/400/300",
+      "imageUrl": "https://images.unsplash.com/photo-1602332659518-1e068472e7ab?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxwbGFudCUyMGRpc2Vhc2V8ZW58MHx8fHwxNzY0OTM3MTg2fDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "plant disease"
     }
   ]

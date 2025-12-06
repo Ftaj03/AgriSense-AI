@@ -11,9 +11,16 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { UploadCloud, FileCheck, Share2, Download, AlertCircle, Loader2 } from 'lucide-react';
 import { useLanguage } from '@/context/language-context';
 import { diagnoseCropDisease, type DiagnoseCropDiseaseOutput } from '@/ai/flows/crop-disease-diagnosis';
+import { useUser, useFirestore } from '@/firebase';
+import { collection, addDoc } from 'firebase/firestore';
+import { toast } from '@/hooks/use-toast';
+import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
 export default function DiagnosePage() {
   const { t, language } = useLanguage();
+  const { user } = useUser();
+  const firestore = useFirestore();
+
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [result, setResult] = useState<DiagnoseCropDiseaseOutput | null>(null);
@@ -34,6 +41,33 @@ export default function DiagnosePage() {
     }
   };
 
+  const saveAnalysis = async (diagnosisResult: DiagnoseCropDiseaseOutput, imageUrl: string) => {
+    if (!user) return;
+    try {
+        const analysesCollection = collection(firestore, 'users', user.uid, 'cropAnalyses');
+        
+        // We use the non-blocking version so the UI updates immediately
+        addDocumentNonBlocking(analysesCollection, {
+            ...diagnosisResult,
+            imageUrl: "placeholder", // In a real app we would upload the image to Cloud Storage and save the URL
+            analysisDate: new Date().toISOString(),
+        });
+
+      toast({
+        title: "Analysis Saved",
+        description: "The diagnosis has been saved to your records.",
+      });
+    } catch (e) {
+      console.error("Error saving analysis: ", e);
+      toast({
+        variant: "destructive",
+        title: "Save Failed",
+        description: "Could not save the analysis to your records.",
+      });
+    }
+  };
+
+
   const handleAnalyze = async () => {
     if (!preview) return;
     setIsLoading(true);
@@ -46,6 +80,7 @@ export default function DiagnosePage() {
         language: language,
       });
       setResult(diagnosisResult);
+      await saveAnalysis(diagnosisResult, preview);
     } catch (e) {
       setError('An error occurred during analysis. Please try again.');
       console.error(e);
