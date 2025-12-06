@@ -27,8 +27,8 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
     } else {
       document.documentElement.lang = 'en';
       document.documentElement.dir = 'ltr';
-      document.body.classList.remove('font-urdu');
       document.body.classList.add('font-body');
+      document.body.classList.remove('font-urdu');
     }
   }, [language]);
 
