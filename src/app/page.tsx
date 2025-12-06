@@ -7,15 +7,11 @@ import LanguageToggle from '@/components/language-toggle';
 import AgriSenseAIIcon from '@/components/agrisense-ai-icon';
 import { useUser } from '@/firebase';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Leaf, Droplets, BotMessageSquare } from 'lucide-react';
-import Image from 'next/image';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
-
+import { Leaf, Droplets, BotMessageSquare, Twitter, Facebook, Instagram } from 'lucide-react';
 
 export default function LandingPage() {
   const { t } = useLanguage();
   const { user, isUserLoading } = useUser();
-  const heroImage = PlaceHolderImages.find((p) => p.id === 'hero-farmer');
 
   const features = [
     {
@@ -58,7 +54,7 @@ export default function LandingPage() {
         <section className="py-20 md:py-32">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid items-center gap-8 lg:grid-cols-2">
-                <div className={`text-center lg:text-left`}>
+                <div className={`text-center lg:text-left lg:col-span-2`}>
                   <h2 className="text-4xl lg:text-5xl font-bold font-headline text-foreground mb-4 leading-tight">
                     {t('heroTitle')}
                   </h2>
@@ -79,19 +75,6 @@ export default function LandingPage() {
                     )}
                   </div>
                 </div>
-                 {heroImage && (
-                  <div className="hidden lg:block">
-                    <Image 
-                      src={heroImage.imageUrl} 
-                      alt={heroImage.description} 
-                      width={600}
-                      height={400}
-                      data-ai-hint={heroImage.imageHint}
-                      className="rounded-lg shadow-xl"
-                      priority
-                    />
-                  </div>
-                )}
             </div>
           </div>
         </section>
@@ -122,8 +105,45 @@ export default function LandingPage() {
 
       </main>
 
-      <footer className="py-6 text-center text-muted-foreground">
-        <p>&copy; {new Date().getFullYear()} {t('appName')}. {t('tagline')}.</p>
+       <footer className="bg-muted/50 border-t">
+        <div className="container mx-auto py-12 px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+            <div className="space-y-4 col-span-2 md:col-span-1">
+              <Link href="/" className="flex items-center gap-2">
+                <AgriSenseAIIcon className="h-8 w-8 text-primary" />
+                <span className="text-xl font-bold">{t('appName')}</span>
+              </Link>
+              <p className="text-muted-foreground text-sm">{t('heroSubtitle')}</p>
+            </div>
+            <div>
+              <h4 className="font-semibold mb-4">Navigation</h4>
+              <ul className="space-y-2">
+                <li><Link href="/dashboard" className="text-muted-foreground hover:text-primary">Dashboard</Link></li>
+                <li><Link href="/diagnose" className="text-muted-foreground hover:text-primary">Diagnosis</Link></li>
+                <li><Link href="/irrigation" className="text-muted-foreground hover:text-primary">Irrigation</Link></li>
+                <li><Link href="/chat" className="text-muted-foreground hover:text-primary">AI Chat</Link></li>
+              </ul>
+            </div>
+             <div>
+              <h4 className="font-semibold mb-4">Legal</h4>
+              <ul className="space-y-2">
+                <li><a href="#" className="text-muted-foreground hover:text-primary">Privacy Policy</a></li>
+                <li><a href="#" className="text-muted-foreground hover:text-primary">Terms of Service</a></li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-semibold mb-4">Follow Us</h4>
+              <div className="flex space-x-4">
+                <a href="#" className="text-muted-foreground hover:text-primary"><Twitter className="h-6 w-6" /></a>
+                <a href="#" className="text-muted-foreground hover:text-primary"><Facebook className="h-6 w-6" /></a>
+                <a href="#" className="text-muted-foreground hover:text-primary"><Instagram className="h-6 w-6" /></a>
+              </div>
+            </div>
+          </div>
+          <div className="mt-8 pt-8 border-t text-center text-muted-foreground">
+            <p>&copy; {new Date().getFullYear()} {t('appName')}. All rights reserved.</p>
+          </div>
+        </div>
       </footer>
     </div>
   );
