@@ -10,7 +10,7 @@ import AgriSenseAIIcon from '@/components/agrisense-ai-icon';
 
 export default function LandingPage() {
   const { t, language } = useLanguage();
-  const heroImage = PlaceHolderImages.find(p => p.id === 'hero-farmer');
+  const heroImage = PlaceHolderImages.find(p => p.id === 'hero-farmer-2');
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
@@ -35,7 +35,7 @@ export default function LandingPage() {
                 {t('heroSubtitle')}
               </p>
               <Button asChild size="lg" className="rounded-full shadow-lg hover:shadow-xl transition-shadow">
-                <Link href="/dashboard">{t('getStarted')}</Link>
+                <Link href="/diagnose">{t('getStarted')}</Link>
               </Button>
             </div>
             <div className={`flex justify-center ${language === 'ur' ? 'md:order-1' : ''}`}>
