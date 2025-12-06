@@ -80,7 +80,7 @@ const prompt = ai.definePrompt({
   input: { schema: GetWeatherInputSchema },
   output: { schema: GetWeatherOutputSchema },
   tools: [getCurrentWeather],
-  prompt: `Get the current weather for the user's location. Do not make up any data.`,
+  prompt: `Use the getCurrentWeather tool to get the weather for the user's location. Do not make up any data.`,
 });
 
 const getWeatherFlow = ai.defineFlow(
